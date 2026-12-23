@@ -1,0 +1,111 @@
+# Builds a side-by-side ("DSH Go 测试", package ...dsh_app.test) arm64 APK of
+# the DeepSeek Skydive fork on a GitHub-hosted x86_64 runner. No signing
+# secrets or self-hosted runner are needed: without key.properties the release
+# build is signed with the debug key, and --side keeps the official app and its
+# data untouched.
+name: DeepSeek Skydive fork build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/deepseek-skydive
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deepseek-skydive-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  FLUTTER_VERSION: 3.47.7
+  GRADLE_OPTS: -Xmx3072m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false
+
+jobs:
+  analyze:
+    name: Analyze and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: (cd app && flutter pub get --enforce-lockfile)
+
+      - name: Analyze
+        run: (cd app && flutter analyze --no-pub)
+
+      - name: Generated localizations match their source
+        run: |
+          (cd app && python3 tool/l10n_merge.py)
+          if ! git diff --quiet -- app/lib/l10n; then
+            git diff -- app/lib/l10n > l10n-gen.diff
+            cat l10n-gen.diff
+            echo "::error::generated localization differs from the source ARB parts"
+            exit 1
+          fi
+
+      - name: Upload localization generator diff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l10n-gen-diff
+          path: l10n-gen.diff
+          if-no-files-found: ignore
+
+      - name: Skydive tests
+        run: (cd app && flutter test --no-pub test/phone/skydive_channel_test.dart test/phone/skydive_lab_page_test.dart)
+
+  apk:
+    name: Build side-by-side arm64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: (cd app && flutter pub get --enforce-lockfile)
+
+      - name: Build the bundled arm64 runtime
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Build the APK
+        run: tooling/build-apk.sh --side --no-companion --no-star --build-name 2.3.1-deepseek.1
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-deepseek-skydive-arm64-side-apk
+          path: app/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
