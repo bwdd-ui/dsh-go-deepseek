@@ -81,10 +81,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android packages
         run: |
+          # The runner image already has the Android SDK; only add what is missing.
+          sdk="$ANDROID_HOME"
+          [ -n "$sdk" ] || sdk=/usr/local/lib/android/sdk
+          if ! command -v sdkmanager >/dev/null 2>&1; then
+            tools=$(ls -1d "$sdk"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)
+            export PATH="$tools:$PATH"
+          fi
+          sdkmanager --version
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
