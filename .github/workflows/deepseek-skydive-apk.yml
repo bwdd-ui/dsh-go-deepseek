@@ -21,6 +21,8 @@ concurrency:
 env:
   TZ: Asia/Shanghai
   FLUTTER_VERSION: 3.47.7
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
   GRADLE_OPTS: -Xmx3072m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false
 
 jobs:
