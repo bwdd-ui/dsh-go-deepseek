@@ -31661,7 +31661,8 @@ class L10nRu extends L10n {
   String get skydiveChannelDeepSeek => 'DeepSeek';
 
   @override
-  String get skydiveDeepSeekHint => 'Читает экран и управляет телефоном моделью, настроенной в приложении. Вход в ChatGPT не нужен.';
+  String get skydiveDeepSeekHint =>
+      'Читает экран и управляет телефоном моделью, настроенной в приложении. Вход в ChatGPT не нужен.';
 
   @override
   String get skydiveDeepSeekTaskHint => 'Что сделать DeepSeek на телефоне?';
@@ -31687,7 +31688,8 @@ class L10nRu extends L10n {
   String get skydiveDeepSeekNoModel => 'Модели ещё нет. Добавьте её в Настройки › Модели.';
 
   @override
-  String get skydiveDeepSeekLocalHost => 'Режим DeepSeek работает на хосте этого телефона. Сначала переключитесь на него.';
+  String get skydiveDeepSeekLocalHost =>
+      'Режим DeepSeek работает на хосте этого телефона. Сначала переключитесь на него.';
 
   @override
   String get skydiveDeepSeekSendFailed => 'Не удалось отправить. Проверьте модель и подключение.';

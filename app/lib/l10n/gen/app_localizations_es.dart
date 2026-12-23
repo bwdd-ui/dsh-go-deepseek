@@ -30772,7 +30772,8 @@ class L10nEs extends L10n {
   String get skydiveChannelDeepSeek => 'DeepSeek';
 
   @override
-  String get skydiveDeepSeekHint => 'Lee la pantalla y maneja el teléfono con el modelo configurado en la app. No hace falta iniciar sesión en ChatGPT.';
+  String get skydiveDeepSeekHint =>
+      'Lee la pantalla y maneja el teléfono con el modelo configurado en la app. No hace falta iniciar sesión en ChatGPT.';
 
   @override
   String get skydiveDeepSeekTaskHint => '¿Qué quieres que haga DeepSeek en tu teléfono?';
