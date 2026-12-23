@@ -83,7 +83,7 @@ void main() {
     const methods = MethodChannel('test/skydive');
     const events = EventChannel('test/skydive/events');
     final recorded = <MethodCall>[];
-    late SkydiveBackend channel;
+    late SkydiveChannel channel;
 
     setUp(() {
       recorded.clear();
