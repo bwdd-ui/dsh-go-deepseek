@@ -86,7 +86,7 @@ class SkydiveDeepSeekController extends Notifier<SkydiveDeepSeekState> {
       _chatSub?.close();
       // Keep the session's controller alive while this page owns it, so a
       // send in flight is not disposed between two frames.
-      _chatSub = ref.listen<ChatState>(chatProvider(id), (_, __) {});
+      _chatSub = ref.listen<ChatState>(chatProvider(id), (_, _) {});
       state = state.copyWith(sessionId: id, lastError: null);
       return id;
     } on Object {
